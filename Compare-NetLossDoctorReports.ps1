@@ -5,7 +5,7 @@ param(
     [int]$Days = 45
 )
 $Script:Version = '2.17.1'
-$Script:BuildId = 'NLD-2.17.1-PUBLIC-20261128-01'
+$Script:BuildId = 'NLD-2.17.1-PUBLIC-20261128-02'
 $ErrorActionPreference = 'Continue'
 function New-SafeName([string]$s){ if([string]::IsNullOrWhiteSpace($s)){return 'unknown'}; $x=($s -replace '[^a-zA-Z0-9_.-]+','_').Trim('_'); if($x){$x}else{'unknown'} }
 $toolRoot = $env:NLD_HOME

@@ -22,7 +22,7 @@ param(
 )
 
 $Script:Version = '2.17.1'
-$Script:BuildId = 'NLD-2.17.1-PUBLIC-20261128-01'
+$Script:BuildId = 'NLD-2.17.1-PUBLIC-20261128-02'
 $Script:ParameterBaseline = '2.17.6'
 $Script:ProjectSlug = 'netlossdoctor'
 $Script:ReleaseStatus = 'current'
@@ -2813,7 +2813,7 @@ trap {
 }
 
 Set-NldProgress 'startup_ready'
-Clear-Host
+if (-not [Console]::IsOutputRedirected) { Clear-Host }
 Write-ConsoleLine ('NetLossDoctor {0} - Windows network diagnostic' -f $Script:Version)
 Write-ConsoleLine ('Mode: {0}' -f $Mode)
 if (-not [string]::IsNullOrWhiteSpace($Label)) { Write-ConsoleLine ('Run label: {0}' -f $Label) }

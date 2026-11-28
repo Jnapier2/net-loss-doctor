@@ -46,7 +46,7 @@ No package installation is required. Review the source and use your organization
 
 ## Quick start
 
-**NetLossDoctor 2.17.1 Public Edition** adds an optional diagnostic menu. The public menu opens with `-Menu`. Press Enter or choose **1** to run the local self-test. Choose **2** to preview a standard run, **3** or **4** for an interactive network diagnostic, and **Q** to exit. For scripted active probes, pass an explicit `-Mode`.
+**NetLossDoctor 2.17.1 Public Edition** adds an optional diagnostic menu. The public menu opens with `-Menu`. Press Enter or choose **1** to run the local self-test. Choose **2** to preview a standard run, **3** or **4** for an interactive network diagnostic, and **Q** to exit. For scripted active probes, pass an explicit `-Mode`. The local self-test also works with redirected console output.
 
 [Windows release and checksum](https://github.com/Jnapier2/net-loss-doctor/releases/tag/v2.17.1-public)
 
