@@ -48,4 +48,8 @@ jobs:
             }
           }
 
+      - name: Test the exact public Windows archive
+        shell: pwsh
+        run: python -B tests/Test-PublicWindowsRelease.py --output "$env:RUNNER_TEMP/netlossdoctor-public-release"
+
 # Copyright © 2026 Gateway Information Group LLC. All rights reserved.

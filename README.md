@@ -23,7 +23,7 @@ Diagnostic coverage:
 
 ## Safety model
 
-Running `NetLossDoctor.ps1` with no arguments performs `doctor` mode, a local program/export self-test with no network probes. Active tests require an explicit `-Mode`.
+Running `NetLossDoctor.ps1` with no arguments performs `doctor` mode, a local program/export self-test with no network probes. Active tests require an explicit `-Mode` or an interactive menu selection.
 
 The tool does not change adapters, bindings, routes, DNS, proxy, firewall, TCP/offload settings, VPN state, execution-policy scopes, or security software. It does not self-elevate.
 
@@ -46,9 +46,16 @@ No package installation is required. Review the source and use your organization
 
 ## Quick start
 
+**NetLossDoctor 2.17.1 Public Edition** adds an optional diagnostic menu. The public menu opens with `-Menu`. Press Enter or choose **1** to run the local self-test. Choose **2** to preview a standard run, **3** or **4** for an interactive network diagnostic, and **Q** to exit. For scripted active probes, pass an explicit `-Mode`. The local self-test also works with redirected console output.
+
+[Windows release and checksum](https://github.com/Jnapier2/net-loss-doctor/releases/tag/v2.17.1-public)
+
 ```powershell
 # Local self-test; no network probes
 .\Start-NetLossDoctor.cmd
+
+# Open the menu and press Enter for the local self-test
+.\Start-NetLossDoctor.cmd -Menu
 
 # Preview a baseline without collecting it
 .\Start-NetLossDoctor.cmd -Mode standard -DryRun
@@ -94,7 +101,7 @@ Depending on mode and Windows permissions, a report may include the computer and
 
 Treat all generated reports as sensitive operational data. The compact export applies redaction, but review every artifact before sharing. Generated outputs are excluded by `.gitignore`.
 
-The file in `examples/` is synthetic and contains no real host or network information.
+Open the [synthetic diagnostic summary](examples/sample-diagnostic-summary.json) to see a compact example of the evidence a reviewer can inspect.
 
 ## Validation
 
@@ -105,10 +112,10 @@ powershell.exe -NoProfile -File .\tests\Test-LauncherContract.ps1
 
 CI parses every PowerShell file, exercises synthetic redaction cases, mocks capture cleanup, validates the canonical launcher, launches a dry run through that CMD from an unrelated working directory, and enforces the safety invariants: local self-test is the default, captures are opt-in and bounded by `finally`, project-root resolution is launcher/script-derived, final outputs stay project-local unless the user explicitly selects an external root, clipboard and execution-policy changes are absent, and common system-mutating networking cmdlets are not present.
 
-`PUBLIC_SOURCE_METADATA.json` records the public source build, v2.17.9 parameter baseline, canonical entrypoint, backend target, inventory/consolidation result, project-local output roots, explicit external-output boundary, and the current no-credentials runtime-identity applicability decision without representing this source-only v2.10.0 tree as a sealed executable package.
+`PUBLIC_SOURCE_METADATA.json` records the public build ID, Windows launcher, and output boundaries. The Windows release check extracts the published package format and exercises the menu, offline self-test, support archives, and report comparison on Windows PowerShell. Live network probes are outside this check.
 
 ## Project status
 
-NetLossDoctor v2.10.0 is a Windows-focused diagnostic and has not been independently security audited. Network equipment can suppress or deprioritize ICMP, so intermediate-hop loss alone is not proof of an outage. The tool provides evidence for analysis; it does not replace vendor or ISP instrumentation.
+NetLossDoctor 2.17.1 Public Edition uses the established public diagnostic engine and report comparison helper. It is a Windows-focused diagnostic and has not been independently security audited. Network equipment can suppress or deprioritize ICMP, so intermediate-hop loss alone is not proof of an outage. The tool provides evidence for analysis; it does not replace vendor or ISP instrumentation.
 
 Copyright © 2026 Gateway Information Group LLC. All rights reserved. See [LICENSE.md](LICENSE.md).

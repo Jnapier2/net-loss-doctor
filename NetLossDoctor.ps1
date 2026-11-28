@@ -1,4 +1,4 @@
-# NetLossDoctor v2.10.0
+# NetLossDoctor v2.17.1
 # Read-only Windows network diagnostics with bounded, redacted support exports.
 
 param(
@@ -17,11 +17,12 @@ param(
     [int]$LoadBytes = 25000000,
     [int]$ExportFileLimit = 20,
     [string]$ReportsRoot = '',
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$Menu
 )
 
-$Script:Version = '2.10.0'
-$Script:BuildId = 'NLD-2.10.0-PUBLIC-20260810-02'
+$Script:Version = '2.17.1'
+$Script:BuildId = 'NLD-2.17.1-PUBLIC-20261128-02'
 $Script:ParameterBaseline = '2.17.6'
 $Script:ProjectSlug = 'netlossdoctor'
 $Script:ReleaseStatus = 'current'
@@ -35,12 +36,61 @@ $Script:ToolRootResolutionNote = 'not_resolved'
 $ErrorActionPreference = 'Continue'
 $Script:HandledNonFatalWarnings = New-Object System.Collections.Generic.List[string]
 
+if ($Menu) {
+    if ($PSBoundParameters.ContainsKey('Mode')) {
+        Write-Error 'Use either -Menu or -Mode.'
+        exit 2
+    }
+
+    $menuModes = @{
+        '1' = 'doctor'
+        '2' = 'standard'
+        '3' = 'quick'
+        '4' = 'standard'
+        'h' = 'help'
+    }
+    Write-Host "NetLossDoctor $Script:Version public diagnostic menu"
+    Write-Host '  Enter or 1  Local self-test (no network probes)'
+    Write-Host '  2           Preview the standard diagnostic'
+    Write-Host '  3           Quick diagnostic (network probes)'
+    Write-Host '  4           Standard diagnostic (network probes)'
+    Write-Host '  H           Help'
+    Write-Host '  Q           Exit'
+
+    while ($true) {
+        Write-Host 'Select an action: ' -NoNewline
+        try {
+            $answer = [Console]::ReadLine()
+        } catch {
+            Write-Error 'Unable to read the menu selection. No diagnostic was started.'
+            exit 2
+        }
+        if ($null -eq $answer) { exit 0 }
+
+        $selection = $answer.Trim().ToLowerInvariant()
+        if ($selection -eq 'q') { exit 0 }
+        if ($selection -eq '') { $selection = '1' }
+        if (-not $menuModes.ContainsKey($selection)) {
+            Write-Host 'Choose Enter, 1-4, H, or Q.'
+            continue
+        }
+        if ($selection -in @('3', '4') -and [Console]::IsInputRedirected -and -not $DryRun) {
+            Write-Error 'For unattended network probes, select the diagnostic with -Mode.'
+            exit 2
+        }
+        $Mode = $menuModes[$selection]
+        if ($selection -eq '2') { $DryRun = $true }
+        break
+    }
+}
+
 if ($Mode -eq 'help') {
 @"
 NetLossDoctor $Script:Version
 
 Usage:
   .\NetLossDoctor.ps1                                    Local self-test; no network probes
+  .\Start-NetLossDoctor.cmd -Menu                        Open the public diagnostic menu
   .\NetLossDoctor.ps1 -Mode quick                        Short active network baseline
   .\NetLossDoctor.ps1 -Mode standard                     Recommended normal baseline diagnostic
   .\NetLossDoctor.ps1 -Mode observe -DurationSeconds 1800
@@ -2763,7 +2813,7 @@ trap {
 }
 
 Set-NldProgress 'startup_ready'
-Clear-Host
+if (-not [Console]::IsOutputRedirected) { Clear-Host }
 Write-ConsoleLine ('NetLossDoctor {0} - Windows network diagnostic' -f $Script:Version)
 Write-ConsoleLine ('Mode: {0}' -f $Mode)
 if (-not [string]::IsNullOrWhiteSpace($Label)) { Write-ConsoleLine ('Run label: {0}' -f $Label) }
