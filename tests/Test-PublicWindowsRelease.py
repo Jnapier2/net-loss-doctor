@@ -34,9 +34,10 @@ def build_archive(output):
     archive = output / ARCHIVE_NAME
     with zipfile.ZipFile(archive, "x") as package:
         for name in PUBLIC_FILES:
-            data = (ROOT / name).read_bytes()
+            # All allowlisted files are text. Keep the package independent of checkout settings.
+            data = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
             if name.endswith((".ps1", ".cmd")):
-                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+                data = data.replace(b"\n", b"\r\n")
             info = zipfile.ZipInfo(f"{ARCHIVE_ROOT}/{name}", (2026, 11, 28, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (stat.S_IFREG | 0o644) << 16
