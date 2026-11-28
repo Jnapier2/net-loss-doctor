@@ -1,11 +1,11 @@
-# NetLossDoctor v2.10.0 report comparison helper.
+# NetLossDoctor v2.17.1 report comparison helper.
 
 param(
     [string]$ReportsPath = '',
     [int]$Days = 45
 )
-$Script:Version = '2.10.0'
-$Script:BuildId = 'NLD-2.10.0-PUBLIC-20260810-02'
+$Script:Version = '2.17.1'
+$Script:BuildId = 'NLD-2.17.1-PUBLIC-20261128-01'
 $ErrorActionPreference = 'Continue'
 function New-SafeName([string]$s){ if([string]::IsNullOrWhiteSpace($s)){return 'unknown'}; $x=($s -replace '[^a-zA-Z0-9_.-]+','_').Trim('_'); if($x){$x}else{'unknown'} }
 $toolRoot = $env:NLD_HOME
